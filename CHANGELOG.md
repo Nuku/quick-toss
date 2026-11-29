@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.13
+
+- Fixed dice preset discovery for Secrets of the Swarm and other packs that check whether their system is already registered.
+
 ## 0.1.12
 
 - Improved sharpness during dice tosses, on the landed frame, and in the settings preview.

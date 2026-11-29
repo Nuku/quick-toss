@@ -56,3 +56,16 @@ test("discovers grouped presets, theme defaults, art, and per-player overrides",
     api.addDicePreset({ type: "d20", system: "invalid-interior", interior: { palette: ["red"] } });
     assert.equal(api.hasLivingInterior("invalid-interior"), false);
 });
+
+test("supports dice packs that check DiceFactory for an already registered system", () => {
+    const catalog = createCatalog();
+    const { api } = catalog;
+    const id = "sf2e-secrets-of-the-swarm";
+    assert.equal(api.DiceFactory.systems.has(id), false);
+
+    api.addSystem({ id, name: "Secrets of the Swarm" }, "default");
+    api.addDicePreset({ type: "d20", system: id });
+
+    assert.equal(api.DiceFactory.systems.has(id), true);
+    assert.equal(catalog.choices((value) => value).system[id], "Secrets of the Swarm");
+});

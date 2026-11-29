@@ -39,6 +39,9 @@ export function createCatalog(onChange = noop) {
     const shapes = new Map();
 
     const api = {
+        DiceFactory: {
+            systems: { has: (id) => systems.has(id) },
+        },
         DiceSystem,
         supportsLivingInteriors: true,
         hasLivingInterior(id) {
