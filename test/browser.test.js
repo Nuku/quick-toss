@@ -364,7 +364,15 @@ test("rolls real MLP dice, gates Foundry-style chat, and preserves blind roll pr
     assert.equal(blind.fallbacks, 0);
     await page.emulateMedia({ reducedMotion: "reduce" });
     const reduced = await page.evaluate(() => throwMessage("reduced", "standard"));
-    assert.equal(reduced.hidden, false);
+    assert.equal(reduced.hidden && reduced.shown && reduced.revealed, true);
+    assert.ok(reduced.opaque > 500, "dice remain visible with reduced motion enabled");
+    const disabled = await page.evaluate(async () => {
+        game.settings.set("quick-toss", "animation", false);
+        const result = await throwMessage("disabled", "standard");
+        game.settings.set("quick-toss", "animation", true);
+        return result;
+    });
+    assert.equal(disabled.hidden, false, "disabling Quick Toss animation reveals the chat card immediately");
 
     await page.evaluate(() => {
         window.settingsApp = {};

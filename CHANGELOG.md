@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.14
+
+- Dice tosses follow the per-device **Animate dice** setting regardless of the system's reduced-motion preference.
+
 ## 0.1.13
 
 - Fixed dice preset discovery for Secrets of the Swarm and other packs that check whether their system is already registered.

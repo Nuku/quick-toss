@@ -23,7 +23,7 @@ The settings show one still of the current selection and its palette. Living Ins
 
 Use **Dice size (%)** to set the size of dice on your screen from 50% to 150%. Each landed die fills its slot along its longest visible dimension. The preview matches the size of a single settled die on your screen and updates as you move the slider. Large rolls may use smaller dice to fit.
 
-**Animate dice** is a per-device option. Browser reduced-motion preferences disable tosses automatically.
+Use **Animate dice** to turn dice tosses on or off for this device.
 
 Dice clatter during the toss and follow Foundry's **Interface** volume. Once the chat card appears, the settled dice linger for about two seconds. [Sound credits](assets/SOUND-CREDITS.md)
 

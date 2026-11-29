@@ -13,7 +13,6 @@ const HIDDEN = "quick-toss-pending";
 const preferences = ["system", "colorset", "texture"];
 const pending = new Map();
 const rollCounts = new WeakMap();
-const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let enabled = false;
 let driver;
 let renderer;
@@ -41,7 +40,7 @@ const setting = (key) => game.settings.get(ID, key);
 const appearance = () => Object.fromEntries(preferences.map((key) => [key, setting(key)]));
 
 function canAnimate() {
-    return enabled && setting("animation") && !document.hidden && !motion.matches && !api.messageHookDisabled;
+    return enabled && setting("animation") && !document.hidden && !api.messageHookDisabled;
 }
 
 function rendererPromise() {
@@ -198,7 +197,7 @@ Hooks.once("init", () => {
     CONFIG.queries[ROLL_QUERY] = animateDirect;
     game.settings.register(ID, "animation", {
         name: "Animate dice",
-        hint: "Show dice tosses on this device. Reduced-motion preferences also apply.",
+        hint: "Show dice tosses on this device.",
         scope: "client", config: true, type: Boolean, default: true,
         onChange: (value) => {
             if (!value) stopAnimations();
@@ -298,8 +297,4 @@ function stopAnimations() {
 
 document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopAnimations();
-});
-
-motion.addEventListener("change", () => {
-    if (motion.matches) stopAnimations();
 });
