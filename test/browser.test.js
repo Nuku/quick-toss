@@ -514,5 +514,44 @@ test("rolls real MLP dice, gates Foundry-style chat, and preserves blind roll pr
         { recipients: ["gm"], name: "quick-toss.animateRoll", value: 17 },
         { recipients: ["viewer", "gm"], name: "quick-toss.animateRoll", value: 17 },
     ]);
+
+    const inline = await page.evaluate(async () => {
+        const results = [3, 7, 12, 18, 20];
+        const decoded = [];
+        window.foundry ??= {};
+        foundry.dice = { Roll: { fromJSON(json) {
+            const roll = JSON.parse(json);
+            decoded.push(roll.dice[0].results.map(({ result }) => result));
+            return roll;
+        } } };
+        const data = encodeURIComponent(JSON.stringify({
+            dice: [{ faces: 20, results: results.map((result) => ({ result })) }],
+        }));
+        const content = `<a class="inline-roll inline-result" data-roll="malformed">?</a>
+            <a class="inline-roll inline-result" data-roll="${data}">60</a>
+            <a class="inline-roll inline-command" data-roll="${data}">Roll later</a>`;
+        const createMessage = (id, visible) => ({
+            ...makeMessage(id, visible), isRoll: false, rolls: [], content,
+        });
+
+        const privateMessage = createMessage("inline-private", false);
+        Hooks.callAll("createChatMessage", privateMessage);
+        const privateHidden = card(privateMessage).classList.contains("quick-toss-pending");
+        const message = createMessage("inline", true);
+        const historyHidden = card(createMessage("inline-history", true)).classList.contains("quick-toss-pending");
+        Hooks.callAll("preCreateChatMessage", message);
+        Hooks.callAll("createChatMessage", message);
+        const html = card(message);
+        const hidden = html.classList.contains("quick-toss-pending");
+        const shown = await game.dice3d.waitFor3DAnimationByMessageID(message.id);
+        const revealed = !html.classList.contains("quick-toss-pending");
+        const reopenedHidden = card(message).classList.contains("quick-toss-pending");
+        return { privateHidden, historyHidden, hidden, shown, revealed, reopenedHidden, decoded,
+            system: message.getFlag("quick-toss", "appearance")?.system };
+    });
+    assert.deepEqual(inline, {
+        privateHidden: false, historyHidden: false, hidden: true, shown: true, revealed: true,
+        reopenedHidden: false, decoded: [[3, 7, 12, 18, 20]], system: "standard",
+    });
     assert.deepEqual(errors, []);
 });

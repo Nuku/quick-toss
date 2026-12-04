@@ -110,10 +110,38 @@ async function toss(dice, count, look, entry) {
     return instance.toss(dice.map((die) => ({ ...die, ...catalog.resolve(die, look) })), count, entry?.playSound);
 }
 
+function getInlineRolls(message) {
+    if (!message.content?.includes("inline-result")) return [];
+    const template = document.createElement("template");
+    template.innerHTML = message.content;
+    const rolls = [];
+    const results = template.content.querySelectorAll(".inline-roll.inline-result[data-roll]:not(.inline-dsn-hidden)");
+    for (const result of results) {
+        if (!message.isAuthor && result.closest("section.secret:not(.revealed)")) continue;
+        try {
+            const data = result.dataset.roll;
+            let json = data;
+            if (!data.startsWith("{")) {
+                try {
+                    json = decodeURIComponent(data);
+                } catch {
+                    // Foundry also used legacy escaping for serialized rolls.
+                    json = unescape(data);
+                }
+            }
+            rolls.push(foundry.dice.Roll.fromJSON(json));
+        } catch {
+            // An invalid inline result should not block other dice in the message.
+        }
+    }
+    return rolls;
+}
+
 function startChatToss(message, rolls) {
     if (!canAnimate() || !message.isContentVisible || pending.has(message.id)) return;
     const dsn = message.flags?.["dice-so-nice"];
     if (dsn?.enabled === false || dsn?.persistent) return;
+    rolls ??= [...message.rolls, ...getInlineRolls(message)];
     const { dice, count } = getDice(rolls);
     if (!dice.length) return;
     const look = message.getFlag(ID, "appearance");
@@ -259,14 +287,14 @@ Hooks.on("renderSettingsConfig", (app, html) => {
 Hooks.on("closeSettingsConfig", closePreview);
 
 Hooks.on("preCreateChatMessage", (message) => {
-    if (!enabled || !message.isRoll) return;
+    if (!enabled || (!message.isRoll && !message.content?.includes("inline-result"))) return;
     message.updateSource({ [`flags.${ID}.appearance`]: appearance() });
 });
 
 Hooks.on("createChatMessage", (message) => {
     if (!enabled) return;
     rollCounts.set(message, message.rolls.length);
-    if (message.isRoll) startChatToss(message, message.rolls);
+    startChatToss(message);
 });
 
 Hooks.on("updateChatMessage", (message, changes) => {

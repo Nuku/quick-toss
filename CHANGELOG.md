@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.15
+
+- Inline chat rolls such as `[[5d20]]` now throw their dice.
+
 ## 0.1.14
 
 - Dice tosses follow the per-device **Animate dice** setting regardless of the system's reduced-motion preference.
